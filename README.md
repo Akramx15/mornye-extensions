@@ -49,6 +49,21 @@
 | **Melon Music** | 2.0.2 | metadata | الكتالوج الكوري (Melon) |
 | **Genie Music** | 2.0.2 | metadata | الكتالوج الكوري (Genie) |
 | **JioSaavn** | 1.0.7 | download | الكتالوج الهندي (JioSaavn) |
+| **Lyrics Pro** ⭐ | 1.0.0 | lyrics | **إضافتنا**: كلمات متزامنة من LRCLIB مع دعم word-by-word |
+| **Catalog Search** ⭐ | 1.0.0 | metadata | **إضافتنا**: بحث في Deezer + iTunes مع ISRC حقيقي وأغلفة 3000px |
+
+### ⭐ الإضافتين الجديدتين (Lyrics Pro + Catalog Search)
+
+إضافتين كتبناهم من الصفر على أساس [دليل التطوير الرسمي](https://mornye.com/docs)
+(`manifest.json` + `index.js` داخل `.spotiflac-ext`)، ومصدرهم كامل في مجلد `sources/`:
+
+| الإضافة | بيعمل إيه | API |
+|---|---|---|
+| **Lyrics Pro** | مزوّد كلمات: يجرّب `/api/get` أولاً (أدق match) وبعدها `/api/search` مع ترشيح بالاسم والمدة. يحوّل LRC لـ timestamps بالمللي ثانية، ويدعم **word-by-word** لما LRCLIB يوفّره، وبيكتشف الأغاني الآلية (instrumental) | `lrclib.net` |
+| **Catalog Search** | مزوّد بيانات: يبحث في Deezer + iTunes معاً، بيرجّع **ISRC حقيقي** + تاريخ الإصدار + رقم الديسك + أغلفة بدقة 3000px، وبيعمل `enrichTrack` يكمّل الـ ISRC قبل التنزيل | `api.deezer.com`, `itunes.apple.com` |
+
+**ترتيبهم:** الإضافات تُستدعى **قبل** المزوّدات المدمجة، فـ Lyrics Pro بياخد الأولوية
+للكلمات المتزامنة تلقائياً.
 
 ---
 

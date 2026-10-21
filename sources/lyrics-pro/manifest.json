@@ -1,0 +1,36 @@
+{
+  "name": "lyrics-pro",
+  "displayName": "Lyrics Pro (LRCLIB)",
+  "version": "1.0.0",
+  "description": "Lyrics provider with line-synced and word-synced lyrics from LRCLIB, with duration-aware matching and instrumental detection.",
+  "author": "Akramx15",
+  "homepage": "https://github.com/Akramx15/mornye-extensions",
+  "permissions": {
+    "network": ["lrclib.net"],
+    "storage": true
+  },
+  "type": ["lyrics_provider"],
+  "settings": [
+    {
+      "key": "prefer_word_sync",
+      "label": "Prefer word-synced lyrics",
+      "description": "Use word-by-word timestamps when LRCLIB provides them (karaoke style).",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "key": "duration_tolerance",
+      "label": "Duration tolerance (seconds)",
+      "description": "How far a candidate may differ from the track length before it is rejected.",
+      "type": "number",
+      "default": 12
+    },
+    {
+      "key": "mark_instrumental",
+      "label": "Mark instrumental tracks",
+      "description": "Return an instrumental result when the provider says the track has no lyrics.",
+      "type": "boolean",
+      "default": true
+    }
+  ]
+}

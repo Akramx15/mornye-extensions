@@ -1,0 +1,28 @@
+{
+  "name": "catalog-search",
+  "displayName": "Catalog Search (Deezer + iTunes)",
+  "version": "1.0.0",
+  "description": "Metadata provider that searches Deezer and iTunes together, returning real ISRC codes, release dates, disc/track numbers and high-resolution artwork.",
+  "author": "Akramx15",
+  "homepage": "https://github.com/Akramx15/mornye-extensions",
+  "permissions": {
+    "network": ["api.deezer.com", "itunes.apple.com"],
+    "storage": true
+  },
+  "type": ["metadata_provider"],
+  "settings": [
+    {
+      "key": "include_itunes",
+      "label": "Include iTunes results",
+      "description": "Add Apple Music catalogue results (release dates, 3000px artwork).",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "key": "max_results",
+      "label": "Maximum results",
+      "type": "number",
+      "default": 25
+    }
+  ]
+}
