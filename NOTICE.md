@@ -27,9 +27,10 @@ Sources
      License: MIT
 
 The Apache License 2.0 permits redistribution of the original works provided
-this NOTICE file is preserved and the changes (if any) are stated. The only
-change made here is the download_url host in registry.json and the addition of
-this README/NOTICE.
+this NOTICE file is preserved and the changes (if any) are stated. The changes
+made here are rewriting download_url and icon_url hosts in registry.json to
+this mirror, adding two custom extensions under sources/ and extensions/
+(catalog-search and lyrics-pro), and adding this README/NOTICE.
 
 All trademarks, service names and branding remain the property of their
 respective owners. This mirror is provided for personal use and carries no
