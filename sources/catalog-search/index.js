@@ -67,7 +67,7 @@ function deezerTrack(id) {
   var d = getJson("https://api.deezer.com/2.0/track/" + enc(id));
   if (!d) return null;
   var it = deezerTrackToItem(d);
-  if (it) it.total_tracks = d.nb_tracks || 0;
+  if (it && d.album && d.album.nb_tracks) it.total_tracks = d.album.nb_tracks;
   return it;
 }
 
@@ -113,10 +113,12 @@ function deezerArtist(id) {
       });
     }
   }
+  var artistImage = d.picture_xl || d.picture_big || "";
   return {
     id: "deezer:" + d.id,
     name: d.name || "",
-    images: d.picture_xl || d.picture_big || "",
+    image_url: artistImage,
+    imageUrl: artistImage,
     albums: albums,
     provider_id: "catalog-search"
   };
@@ -220,7 +222,7 @@ function getArtist(artistId) {
       });
     }
     return { id: "itunes:" + p.value, name: (d.results[0] && d.results[0].artistName) || "",
-             images: "", albums: albums, provider_id: "catalog-search" };
+             image_url: "", albums: albums, provider_id: "catalog-search" };
   }
   return deezerArtist(p.value);
 }

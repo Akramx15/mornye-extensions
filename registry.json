@@ -293,32 +293,32 @@
       "id": "catalog-search",
       "name": "catalog-search",
       "display_name": "Catalog Search (Deezer + iTunes)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "Metadata provider that searches Deezer and iTunes together, returning real ISRC codes, release dates, disc/track numbers and high-resolution artwork.",
       "download_url": "https://raw.githubusercontent.com/Akramx15/mornye-extensions/main/extensions/catalog-search.spotiflac-ext",
-      "sha256": "81dabcfe8fb1fb25ed9cf374c6dd3f643c3c78acf204f52c151006a21533d1a8",
+      "sha256": "d7bde96079febe7bfc756038a4767726de66293c926403a627aad8ec8b58b305",
       "category": "metadata",
       "tags": [
         "metadata_provider"
       ],
       "downloads": 0,
-      "updated_at": "2026-10-21T23:51:54Z",
+      "updated_at": "2026-12-25T18:18:46Z",
       "min_app_version": "5.0.0"
     },
     {
       "id": "lyrics-pro",
       "name": "lyrics-pro",
       "display_name": "Lyrics Pro (LRCLIB)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "Lyrics provider with line-synced and word-synced lyrics from LRCLIB, with duration-aware matching and instrumental detection.",
       "download_url": "https://raw.githubusercontent.com/Akramx15/mornye-extensions/main/extensions/lyrics-pro.spotiflac-ext",
-      "sha256": "489988fcc1a02f749107dd0ca76ddc886db39a642fb9be8de138ee6f56f1a960",
+      "sha256": "8b9e91ef0c33867af526ea8c9c35381a0a33677b5dfe106c9bb90bed570eee44",
       "category": "lyrics",
       "tags": [
         "lyrics_provider"
       ],
       "downloads": 0,
-      "updated_at": "2026-10-21T23:51:54Z",
+      "updated_at": "2026-12-25T18:18:46Z",
       "min_app_version": "5.0.0"
     }
   ]

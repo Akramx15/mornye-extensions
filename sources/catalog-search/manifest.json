@@ -1,7 +1,7 @@
 {
   "name": "catalog-search",
   "displayName": "Catalog Search (Deezer + iTunes)",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Metadata provider that searches Deezer and iTunes together, returning real ISRC codes, release dates, disc/track numbers and high-resolution artwork.",
   "author": "Akramx15",
   "homepage": "https://github.com/Akramx15/mornye-extensions",

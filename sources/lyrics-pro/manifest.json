@@ -1,7 +1,7 @@
 {
   "name": "lyrics-pro",
   "displayName": "Lyrics Pro (LRCLIB)",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Lyrics provider with line-synced and word-synced lyrics from LRCLIB, with duration-aware matching and instrumental detection.",
   "author": "Akramx15",
   "homepage": "https://github.com/Akramx15/mornye-extensions",

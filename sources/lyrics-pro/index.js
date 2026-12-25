@@ -27,10 +27,21 @@ function pickSetting(key, fallback) {
   return fallback;
 }
 
+function stampMs(m) {
+  var mins = parseInt(m[1], 10);
+  var secs = parseInt(m[2], 10);
+  var frac = m[3] ? m[3] : "0";
+  var ms = 0;
+  if (frac.length === 1) ms = parseInt(frac, 10) * 100;
+  else if (frac.length === 2) ms = parseInt(frac, 10) * 10;
+  else ms = parseInt(frac.substring(0, 3), 10);
+  return mins * 60000 + secs * 1000 + ms;
+}
+
 // ---------------------------------------------------------------------------
 //  LRCLIB LRC parsing
 //  "[mm:ss.xx] text"  -> line synced
-//  "[mm:ss.xx] <mm:ss.xx> word <mm:ss.xx> word" -> word synced
+//  "[mm:ss.xx] <mm:ss.xx> word <mm:ss.xx> word" -> enhanced LRC (LINE_SYNCED)
 // ---------------------------------------------------------------------------
 function parseLrc(lrc) {
   var out = [];
@@ -39,12 +50,7 @@ function parseLrc(lrc) {
     var line = raw[i];
     var m = /^\s*\[(\d+):(\d+)(?:[.:](\d+))?\]/.exec(line);
     if (!m) continue;
-    var mins = parseInt(m[1], 10);
-    var secs = parseInt(m[2], 10);
-    var frac = m[3] ? m[3] : "0";
-    // 2 digits = centiseconds, 3 digits = milliseconds
-    var ms = Math.round((m[3] && m[3].length === 3 ? 1 : 10) * parseInt(frac, 10));
-    var start = mins * 60000 + secs * 1000 + ms;
+    var start = stampMs(m);
     var text = line.substring(m[0].length).trim();
     if (!text) continue;
     out.push({ start: start, text: text });
@@ -52,37 +58,8 @@ function parseLrc(lrc) {
   return out;
 }
 
-// Split an enhanced LRC line into word tokens with their own timestamps.
-function parseWords(text, lineStart) {
-  var words = [];
-  var re = /<(\d+):(\d+)(?:[.:](\d+))?>/g;
-  var pos = 0;
-  var parts = [];
-  var m;
-  while ((m = re.exec(text)) !== null) {
-    parts.push({ tag: m.index, stamp: m[0], time: stampMs(m) });
-    pos = m.index + m[0].length;
-  }
-  for (var i = 0; i < parts.length; i++) {
-    var seg = text.substring(parts[i].tag + parts[i].stamp.length, i + 1 < parts.length ? parts[i + 1].tag : text.length);
-    seg = seg.trim();
-    if (!seg) continue;
-    words.push({ start: parts[i].time, text: seg });
-  }
-  if (words.length === 0) {
-    words.push({ start: lineStart, text: text.replace(/<[^>]*>/g, "").trim() });
-  }
-  return words;
-}
-
-function stampMs(m) {
-  var mins = parseInt(m[1], 10);
-  var secs = parseInt(m[2], 10);
-  var frac = m[3] ? m[3] : "0";
-  var ms = Math.round((m[3] && m[3].length === 3 ? 1 : 10) * parseInt(frac, 10));
-  return mins * 60000 + secs * 1000 + ms;
-}
-
+// Mornye v5.6.0 expects syncType="LINE_SYNCED" with one row per line and
+// inline <mm:ss.xx> tags preserved inside `words` for word-level timing.
 function buildLines(entry) {
   var lrc = entry && entry.syncedLyrics ? entry.syncedLyrics : "";
   if (!lrc) return null;
@@ -91,24 +68,17 @@ function buildLines(entry) {
 
   var wantWord = pickSetting("prefer_word_sync", true);
   var lines = [];
-  var wordMode = false;
 
   for (var i = 0; i < parsed.length; i++) {
     var cur = parsed[i];
     var next = i + 1 < parsed.length ? parsed[i + 1].start : null;
-    if (wantWord && cur.text.indexOf("<") !== -1) {
-      wordMode = true;
-      var ws = parseWords(cur.text, cur.start);
-      for (var w = 0; w < ws.length; w++) {
-        var wEnd = (w + 1 < ws.length) ? ws[w + 1].start : (next !== null ? next : ws[w].start);
-        lines.push({ startTimeMs: ws[w].start, words: ws[w].text, endTimeMs: wEnd });
-      }
-    } else {
-      var end = next !== null ? next : cur.start + 4000;
-      lines.push({ startTimeMs: cur.start, words: cur.text.replace(/<[^>]*>/g, "").trim(), endTimeMs: end });
-    }
+    var end = next !== null ? next : cur.start + 5000;
+    var words = wantWord ? cur.text : cur.text.replace(/<[^>]*>/g, "").trim();
+    if (!words) continue;
+    lines.push({ startTimeMs: cur.start, words: words, endTimeMs: end });
   }
-  return { lines: lines, syncType: wordMode ? "WORD_SYNCED" : "LINE_SYNCED" };
+  if (!lines.length) return null;
+  return { lines: lines, syncType: "LINE_SYNCED" };
 }
 
 function toResult(entry) {

@@ -65,8 +65,8 @@
 
 | الإضافة | الإصدار | النوع | أقل إصدار للتطبيق | الملف | SHA-256 |
 |---|---|---|---:|---|---|
-| **Catalog Search (Deezer + iTunes)** ⭐ | `1.0.0` | metadata | `5.0.0` | `catalog-search.spotiflac-ext` | `81dabcfe8fb1fb25ed9cf374c6dd3f643c3c78acf204f52c151006a21533d1a8` |
-| **Lyrics Pro (LRCLIB)** ⭐ | `1.0.0` | lyrics | `5.0.0` | `lyrics-pro.spotiflac-ext` | `489988fcc1a02f749107dd0ca76ddc886db39a642fb9be8de138ee6f56f1a960` |
+| **Catalog Search (Deezer + iTunes)** ⭐ | `1.0.1` | metadata | `5.0.0` | `catalog-search.spotiflac-ext` | `d7bde96079febe7bfc756038a4767726de66293c926403a627aad8ec8b58b305` |
+| **Lyrics Pro (LRCLIB)** ⭐ | `1.0.1` | lyrics | `5.0.0` | `lyrics-pro.spotiflac-ext` | `8b9e91ef0c33867af526ea8c9c35381a0a33677b5dfe106c9bb90bed570eee44` |
 
 إضافتان مكتوبتان من الصفر حسب [دليل التطوير الرسمي](https://mornye.com/docs)، ومصدرهما الكامل داخل مجلد `sources/`:
 
@@ -75,18 +75,16 @@
 | **Lyrics Pro** | مزوّد كلمات: يجرّب `/api/get` أولاً ثم `/api/search` مع ترشيح بالاسم والمدة، ويكتشف المقاطع الآلية (instrumental) | `lrclib.net` |
 | **Catalog Search** | مزوّد بيانات: يبحث في Deezer + iTunes معاً، يرجع **ISRC حقيقي** وتاريخ الإصدار ورقم القرص وأغلفة بدقة 3000px، ويدعم `enrichTrack` | `api.deezer.com`, `itunes.apple.com` |
 
-#### فحص التوافق مع `Mornye v5.6.0` (formerly SpotiFLAC-Mobile)
+#### توافق `1.0.1` مع `Mornye v5.6.0` (formerly SpotiFLAC-Mobile)
 
-تم التحقق مباشرةً مقابل شيفرة `mornyeapp/Mornye@v5.6.0` (`rust_backend/crates/extensions/src/`):
-- **صيغة الحزمة والـ manifest:** صيغة `.spotiflac-ext` ما زالت مدعومة (`package.rs`)، والأنواع `metadata_provider` و`lyrics_provider` ودوال `registerExtension` و`http.get` (`r.ok`, `r.body`) مطابقة للعقد الحالي.
-- **ملاحظات سلوكية في `catalog-search`:**
-  - `searchTracks` يعيد مصفوفة، وهذا مدعوم في `provider.js`.
-  - دالة `getArtist()` تعيد `images` بينما `provider.js` يقرأ `image_url` / `imageUrl` فقط، لذا لا تظهر صورة الفنان حالياً.
-  - دالة `deezerTrack()` تقرأ `d.nb_tracks` (غير موجود في نقطة `/2.0/track/{id}`).
-- **ملاحظات سلوكية في `lyrics-pro`:**
-  - `lyrics.rs` يمرّر `albumName = ""` و`durationSec` بالثواني، والحقل `instrumental: true` مع `lines: []` مدعوم ومحفوظ.
-  - عند وجود وسوم `<mm:ss.xx>` لـ enhanced LRC، تقوم `buildLines()` بإرجاع `syncType: "WORD_SYNCED"` مع صف منفصل لكل كلمة داخل `lines[]`؛ بينما يتوقع `provider.js` في `v5.6.0` صفوفاً على مستوى السطر.
-  - دالة `parseLrc()` تفترض أن الكسر العشري مكوّن من خانتين أو ثلاث فقط (`.5` تُحسب `50ms` بدلاً من `500ms`).
+تم التحقق وإصلاح الملاحظات مباشرةً مقابل شيفرة `mornyeapp/Mornye@v5.6.0` (`rust_backend/crates/extensions/src/` و`core/src/lyrics/`):
+- **صيغة الحزمة والـ manifest:** صيغة `.spotiflac-ext` مدعومة (`package.rs`)، والأنواع `metadata_provider` و`lyrics_provider` ودوال `registerExtension` و`http.get` (`r.ok`, `r.body`) مطابقة للعقد الحالي.
+- **`catalog-search 1.0.1`:**
+  - `getArtist()` يعيد الآن `image_url` و`imageUrl` بدلاً من `images` ليطابق `provider.js` (تظهر صورة الفنان).
+  - `deezerTrack()` يقرأ `d.album.nb_tracks` بدلاً من `d.nb_tracks` غير الموجود على `/2.0/track/{id}`.
+- **`lyrics-pro 1.0.1`:**
+  - `buildLines()` يعيد الآن `syncType: "LINE_SYNCED"` مع صف واحد لكل سطر، ويُبقي وسوم `<mm:ss.xx>` المضمّنة داخل `words` عند تفعيل `prefer_word_sync` (مطابقاً لـ `core/src/lyrics.rs` و`lrc.rs`، ومدة السطر الأخير `+5000ms`).
+  - `stampMs()` يحسب الكسور العشرية بدقة لجميع الأطوال (`.5` → `500ms`، `.05` → `50ms`، `.250` → `250ms`، واقتصاص آمن لما يزيد عن 3 خانات).
 
 ---
 
